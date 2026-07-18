@@ -1,0 +1,2005 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+  <title>FakeOrFact Studio</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;500;600;700;900&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap"
+    rel="stylesheet" />
+  <style>
+    /* ── VARIABLES ─────────────────────────────────────────────────── */
+    :root {
+      --bg: #080c14;
+      --surface: #0f1521;
+      --surface2: #161e2e;
+      --border: rgba(255, 255, 255, .07);
+      --text: #e8edf5;
+      --muted: #6b7a99;
+      --accent: #00d4ff;
+      --accent2: #ff6b35;
+      --green: #00e676;
+      --red: #ff3d57;
+      --gold: #ffd600;
+      --purple: #a855f7;
+      --easy: #00e676;
+      --medium: #ffd600;
+      --hard: #ff3d57;
+      --r: 14px;
+      --glow-accent: 0 0 30px rgba(0, 212, 255, .25);
+      --glow-green: 0 0 30px rgba(0, 230, 118, .3);
+      --glow-red: 0 0 30px rgba(255, 61, 87, .3);
+    }
+
+    /* ── RESET ─────────────────────────────────────────────────────── */
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0
+    }
+
+    html {
+      scroll-behavior: smooth
+    }
+
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(ellipse 60% 40% at 10% 20%, rgba(0, 212, 255, .06) 0%, transparent 60%),
+        radial-gradient(ellipse 50% 50% at 90% 80%, rgba(168, 85, 247, .06) 0%, transparent 60%);
+    }
+
+    /* ── FLOATING PARTICLES ────────────────────────────────────────── */
+    #particles {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden
+    }
+
+    .particle {
+      position: absolute;
+      border-radius: 50%;
+      animation: float linear infinite;
+      opacity: .4;
+    }
+
+    @keyframes float {
+      0% {
+        transform: translateY(100vh) translateX(0) scale(0);
+        opacity: 0
+      }
+
+      10% {
+        opacity: .4
+      }
+
+      90% {
+        opacity: .4
+      }
+
+      100% {
+        transform: translateY(-10vh) translateX(var(--dx, 20px)) scale(1);
+        opacity: 0
+      }
+    }
+
+    /* ── NAV ───────────────────────────────────────────────────────── */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 24px;
+      background: rgba(8, 12, 20, .85);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.6rem;
+      letter-spacing: .04em;
+      background: linear-gradient(135deg, var(--accent), var(--purple));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-decoration: none;
+    }
+
+    .logo span {
+      -webkit-text-fill-color: var(--accent2)
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-left: auto
+    }
+
+    .nav-tab {
+      font-family: 'Outfit', sans-serif;
+      font-size: .82rem;
+      font-weight: 600;
+      padding: 6px 18px;
+      border-radius: 99px;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      background: transparent;
+      color: var(--muted);
+      transition: .2s;
+      letter-spacing: .03em;
+    }
+
+    .nav-tab:hover {
+      border-color: var(--accent);
+      color: var(--accent)
+    }
+
+    .nav-tab.active {
+      background: var(--accent);
+      color: var(--bg);
+      border-color: var(--accent)
+    }
+
+    .xp-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: .78rem;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 99px;
+      border: 1px solid rgba(255, 214, 0, .3);
+      background: rgba(255, 214, 0, .07);
+      color: var(--gold);
+    }
+
+    /* ── PAGE ──────────────────────────────────────────────────────── */
+    .page {
+      display: none;
+      padding: 28px 20px;
+      max-width: 900px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 1
+    }
+
+    .page.active {
+      display: block
+    }
+
+    /* ── HERO ──────────────────────────────────────────────────────── */
+    .hero {
+      text-align: center;
+      padding: 48px 0 36px;
+      position: relative
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: .72rem;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      border: 1px solid rgba(0, 212, 255, .3);
+      padding: 5px 14px;
+      border-radius: 99px;
+      margin-bottom: 20px;
+      background: rgba(0, 212, 255, .05);
+      animation: pulse-border 3s ease infinite;
+    }
+
+    @keyframes pulse-border {
+
+      0%,
+      100% {
+        border-color: rgba(0, 212, 255, .3)
+      }
+
+      50% {
+        border-color: rgba(0, 212, 255, .8)
+      }
+    }
+
+    .hero h1 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(3rem, 9vw, 6rem);
+      letter-spacing: .02em;
+      line-height: .95;
+      margin-bottom: 16px;
+    }
+
+    .hero h1 .word-fake {
+      display: inline-block;
+      background: linear-gradient(135deg, var(--red), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: wobble 4s ease infinite;
+    }
+
+    @keyframes wobble {
+
+      0%,
+      100% {
+        transform: rotate(-1deg)
+      }
+
+      50% {
+        transform: rotate(1deg)
+      }
+    }
+
+    .hero h1 .word-fact {
+      display: inline-block;
+      background: linear-gradient(135deg, var(--accent), var(--green));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero p {
+      color: var(--muted);
+      font-size: 1.05rem;
+      max-width: 500px;
+      margin: 0 auto 32px;
+      line-height: 1.7
+    }
+
+    /* ── SCANLINE EFFECT ON HERO ───────────────────────────────────── */
+    .hero::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0, 0, 0, .03) 2px, rgba(0, 0, 0, .03) 4px);
+      pointer-events: none;
+      border-radius: 20px;
+    }
+
+    /* ── CONFIG PANEL ──────────────────────────────────────────────── */
+    .config-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      padding: 24px;
+      margin-bottom: 24px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .config-panel::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--accent), var(--purple), var(--accent2));
+    }
+
+    .config-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: flex-end
+    }
+
+    .config-group {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      flex: 1;
+      min-width: 140px
+    }
+
+    label {
+      font-size: .72rem;
+      font-weight: 700;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--muted)
+    }
+
+    select {
+      font-family: 'Outfit', sans-serif;
+      font-size: .9rem;
+      font-weight: 500;
+      padding: 10px 14px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface2);
+      color: var(--text);
+      appearance: none;
+      cursor: pointer;
+      transition: .2s;
+      outline: none;
+    }
+
+    select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(0, 212, 255, .1)
+    }
+
+    /* ── DIFFICULTY SELECTOR ───────────────────────────────────────── */
+    .diff-group {
+      display: flex;
+      flex-direction: column;
+      gap: 7px
+    }
+
+    .diff-btns {
+      display: flex;
+      gap: 8px
+    }
+
+    .diff-btn {
+      flex: 1;
+      padding: 9px 8px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface2);
+      cursor: pointer;
+      font-family: 'Outfit', sans-serif;
+      font-size: .8rem;
+      font-weight: 700;
+      color: var(--muted);
+      transition: .2s;
+      text-align: center;
+    }
+
+    .diff-btn:hover {
+      transform: translateY(-2px)
+    }
+
+    .diff-btn.active-easy {
+      background: rgba(0, 230, 118, .1);
+      border-color: var(--easy);
+      color: var(--easy);
+      box-shadow: 0 0 15px rgba(0, 230, 118, .15)
+    }
+
+    .diff-btn.active-medium {
+      background: rgba(255, 214, 0, .1);
+      border-color: var(--medium);
+      color: var(--medium);
+      box-shadow: 0 0 15px rgba(255, 214, 0, .15)
+    }
+
+    .diff-btn.active-hard {
+      background: rgba(255, 61, 87, .1);
+      border-color: var(--hard);
+      color: var(--hard);
+      box-shadow: 0 0 15px rgba(255, 61, 87, .15)
+    }
+
+    .diff-desc {
+      font-size: .72rem;
+      color: var(--muted);
+      min-height: 18px;
+      transition: .3s
+    }
+
+    /* ── BUTTONS ───────────────────────────────────────────────────── */
+    .btn {
+      font-family: 'Outfit', sans-serif;
+      font-weight: 700;
+      font-size: .9rem;
+      padding: 11px 28px;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+      transition: .15s;
+      white-space: nowrap;
+      letter-spacing: .03em;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), #0099bb);
+      color: var(--bg);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-primary::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255, 255, 255, .2), transparent);
+      opacity: 0;
+      transition: .2s;
+    }
+
+    .btn-primary:hover::after {
+      opacity: 1
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--glow-accent)
+    }
+
+    .btn-primary:active {
+      transform: translateY(0)
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border)
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--accent);
+      color: var(--accent)
+    }
+
+    /* ── HUD ───────────────────────────────────────────────────────── */
+    .hud {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .hud-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 99px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: .82rem;
+      font-weight: 700;
+    }
+
+    .hud-streak {
+      border-color: rgba(255, 107, 53, .4);
+      color: var(--accent2)
+    }
+
+    .hud-score {
+      border-color: rgba(0, 212, 255, .3);
+      color: var(--accent)
+    }
+
+    .hud-xp {
+      border-color: rgba(255, 214, 0, .3);
+      color: var(--gold)
+    }
+
+    .hud-round {
+      color: var(--muted);
+      margin-left: auto;
+      font-size: .8rem
+    }
+
+    /* ── PROGRESS ──────────────────────────────────────────────────── */
+    .progress-bar {
+      height: 4px;
+      background: var(--surface2);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-bottom: 24px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 99px;
+      background: linear-gradient(90deg, var(--accent), var(--purple));
+      transition: .5s cubic-bezier(.4, 0, .2, 1);
+      box-shadow: 0 0 10px rgba(0, 212, 255, .5);
+    }
+
+    /* ── CONTEXT STRIP ─────────────────────────────────────────────── */
+    .context-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .context-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: .75rem;
+      font-weight: 600;
+      color: var(--muted);
+      background: var(--surface);
+      padding: 5px 13px;
+      border-radius: 99px;
+      border: 1px solid var(--border);
+    }
+
+    .diff-badge {
+      font-size: .72rem;
+      font-weight: 800;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      padding: 4px 12px;
+      border-radius: 99px;
+    }
+
+    .diff-easy {
+      background: rgba(0, 230, 118, .1);
+      color: var(--easy);
+      border: 1px solid rgba(0, 230, 118, .3)
+    }
+
+    .diff-medium {
+      background: rgba(255, 214, 0, .1);
+      color: var(--medium);
+      border: 1px solid rgba(255, 214, 0, .3)
+    }
+
+    .diff-hard {
+      background: rgba(255, 61, 87, .1);
+      color: var(--hard);
+      border: 1px solid rgba(255, 61, 87, .3)
+    }
+
+    /* ── HEADLINE CARDS ────────────────────────────────────────────── */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 20px
+    }
+
+    @media(max-width:560px) {
+      .cards-grid {
+        grid-template-columns: 1fr
+      }
+    }
+
+    .headline-card {
+      border-radius: var(--r);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      cursor: pointer;
+      transition: transform .2s, border-color .2s, box-shadow .2s;
+      overflow: hidden;
+      position: relative;
+      animation: cardIn .4s cubic-bezier(.4, 0, .2, 1) both;
+    }
+
+    .headline-card:nth-child(1) {
+      animation-delay: .05s
+    }
+
+    .headline-card:nth-child(2) {
+      animation-delay: .15s
+    }
+
+    @keyframes cardIn {
+      from {
+        opacity: 0;
+        transform: translateY(20px) scale(.97)
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1)
+      }
+    }
+
+    .headline-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: var(--r);
+      background: linear-gradient(135deg, rgba(255, 255, 255, .03), transparent);
+      pointer-events: none;
+    }
+
+    .headline-card:hover {
+      transform: translateY(-4px) scale(1.01);
+      border-color: rgba(0, 212, 255, .4);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, .4), var(--glow-accent);
+    }
+
+    .headline-card.correct {
+      border-color: var(--green) !important;
+      box-shadow: var(--glow-green) !important;
+      animation: correctPulse .5s ease;
+    }
+
+    .headline-card.wrong {
+      border-color: var(--red) !important;
+      box-shadow: var(--glow-red) !important;
+      animation: shake .4s ease;
+    }
+
+    .headline-card.reveal-correct {
+      border-color: var(--green) !important;
+      box-shadow: var(--glow-green) !important;
+    }
+
+    @keyframes correctPulse {
+      0% {
+        transform: scale(1)
+      }
+
+      25% {
+        transform: scale(1.03)
+      }
+
+      50% {
+        transform: scale(.98)
+      }
+
+      100% {
+        transform: scale(1)
+      }
+    }
+
+    @keyframes shake {
+
+      0%,
+      100% {
+        transform: translateX(0)
+      }
+
+      20% {
+        transform: translateX(-8px)
+      }
+
+      40% {
+        transform: translateX(8px)
+      }
+
+      60% {
+        transform: translateX(-5px)
+      }
+
+      80% {
+        transform: translateX(5px)
+      }
+    }
+
+    .card-img {
+      width: 100%;
+      height: 120px;
+      object-fit: cover;
+      display: block;
+      filter: brightness(.8)
+    }
+
+    .card-body {
+      padding: 16px
+    }
+
+    .card-letter {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      font-family: 'Space Mono', monospace;
+      font-size: .75rem;
+      font-weight: 700;
+      background: var(--surface2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+
+    .card-headline {
+      font-family: 'Space Mono', monospace;
+      font-size: .88rem;
+      line-height: 1.55;
+      color: var(--text);
+    }
+
+    .card-result-icon {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      font-weight: 900;
+      transform: scale(0);
+      transition: .2s cubic-bezier(.34, 1.56, .64, 1);
+    }
+
+    .headline-card.correct .card-result-icon,
+    .headline-card.reveal-correct .card-result-icon {
+      transform: scale(1);
+      background: var(--green);
+      color: var(--bg);
+    }
+
+    .headline-card.wrong .card-result-icon {
+      transform: scale(1);
+      background: var(--red);
+      color: #fff;
+    }
+
+    /* ── CHOOSE LABEL ──────────────────────────────────────────────── */
+    .choose-label {
+      text-align: center;
+      font-size: .78rem;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+      animation: blink 2s ease infinite;
+    }
+
+    @keyframes blink {
+
+      0%,
+      100% {
+        opacity: .5
+      }
+
+      50% {
+        opacity: 1
+      }
+    }
+
+    /* ── FEEDBACK ──────────────────────────────────────────────────── */
+    .feedback {
+      display: none;
+      border-radius: var(--r);
+      padding: 22px;
+      margin-bottom: 20px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      animation: feedbackIn .35s cubic-bezier(.4, 0, .2, 1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .feedback::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+    }
+
+    .feedback.correct::before {
+      background: linear-gradient(90deg, var(--green), #00e676aa)
+    }
+
+    .feedback.wrong::before {
+      background: linear-gradient(90deg, var(--red), #ff3d5788)
+    }
+
+    .feedback.show {
+      display: block
+    }
+
+    @keyframes feedbackIn {
+      from {
+        opacity: 0;
+        transform: translateY(12px)
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0)
+      }
+    }
+
+    .feedback-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.15rem;
+      font-weight: 800;
+      margin-bottom: 14px;
+    }
+
+    .feedback-icon {
+      font-size: 1.6rem;
+      animation: iconBounce .4s cubic-bezier(.34, 1.56, .64, 1)
+    }
+
+    @keyframes iconBounce {
+      from {
+        transform: scale(0)
+      }
+
+      to {
+        transform: scale(1)
+      }
+    }
+
+    .xp-award {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: .78rem;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 99px;
+      background: rgba(255, 214, 0, .12);
+      color: var(--gold);
+      border: 1px solid rgba(255, 214, 0, .25);
+      margin-left: auto;
+      animation: xpFloat .5s ease .3s both;
+    }
+
+    @keyframes xpFloat {
+      from {
+        opacity: 0;
+        transform: translateY(6px)
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0)
+      }
+    }
+
+    .tactic-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: .72rem;
+      font-weight: 800;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      padding: 4px 12px;
+      border-radius: 99px;
+      background: rgba(168, 85, 247, .12);
+      color: var(--purple);
+      border: 1px solid rgba(168, 85, 247, .25);
+      margin-bottom: 12px;
+    }
+
+    .feedback-row {
+      font-size: .85rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+      line-height: 1.55;
+    }
+
+    .feedback-row strong {
+      color: var(--text);
+      font-weight: 600
+    }
+
+    .diff-tip {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: .8rem;
+      color: var(--muted);
+      background: var(--surface2);
+      padding: 10px 14px;
+      border-radius: 9px;
+      margin-top: 12px;
+      border-left: 3px solid var(--accent);
+    }
+
+    .feedback-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+      flex-wrap: wrap
+    }
+
+    /* ── LOADING ───────────────────────────────────────────────────── */
+    #loadingState {
+      text-align: center;
+      padding: 64px 0;
+      display: none
+    }
+
+    .loading-ring {
+      width: 56px;
+      height: 56px;
+      margin: 0 auto 16px;
+      border: 3px solid var(--surface2);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin .8s linear infinite;
+      box-shadow: var(--glow-accent);
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg)
+      }
+    }
+
+    .loading-text {
+      color: var(--muted);
+      font-size: .9rem;
+      font-weight: 500;
+      animation: loadingPulse 1.5s ease infinite
+    }
+
+    @keyframes loadingPulse {
+
+      0%,
+      100% {
+        opacity: .5
+      }
+
+      50% {
+        opacity: 1
+      }
+    }
+
+    /* ── SUMMARY ───────────────────────────────────────────────────── */
+    .summary-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      padding: 36px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      animation: summaryIn .5s cubic-bezier(.4, 0, .2, 1);
+    }
+
+    @keyframes summaryIn {
+      from {
+        opacity: 0;
+        transform: scale(.96)
+      }
+
+      to {
+        opacity: 1;
+        transform: scale(1)
+      }
+    }
+
+    .summary-card::before {
+      content: '';
+      position: absolute;
+      top: -100px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 400px;
+      height: 400px;
+      border-radius: 50%;
+      background: radial-gradient(ellipse, rgba(0, 212, 255, .06) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .sum-emoji {
+      font-size: 4rem;
+      margin-bottom: 8px;
+      display: block;
+      animation: emojiPop .5s cubic-bezier(.34, 1.56, .64, 1)
+    }
+
+    @keyframes emojiPop {
+      from {
+        transform: scale(0) rotate(-20deg)
+      }
+
+      to {
+        transform: scale(1) rotate(0)
+      }
+    }
+
+    .sum-score {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 5rem;
+      letter-spacing: .02em;
+      line-height: 1;
+      background: linear-gradient(135deg, var(--accent), var(--purple));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 4px;
+    }
+
+    .sum-accuracy {
+      color: var(--muted);
+      font-size: .9rem;
+      margin-bottom: 28px
+    }
+
+    /* ── TITLE REVEAL ──────────────────────────────────────────────── */
+    .title-reveal {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 24px;
+      margin: 0 auto 24px;
+      max-width: 340px;
+    }
+
+    .title-label {
+      font-size: .72rem;
+      font-weight: 700;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 8px
+    }
+
+    .title-name {
+      font-size: 1.4rem;
+      font-weight: 800;
+      margin-bottom: 4px
+    }
+
+    .xp-bar-wrap {
+      height: 6px;
+      background: var(--surface);
+      border-radius: 99px;
+      margin: 10px 0 6px;
+      overflow: hidden
+    }
+
+    .xp-bar-fill {
+      height: 100%;
+      border-radius: 99px;
+      background: linear-gradient(90deg, var(--gold), #ff9800);
+      transition: 1s ease .3s
+    }
+
+    .xp-bar-label {
+      font-size: .72rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between
+    }
+
+    .sum-stats {
+      display: flex;
+      justify-content: center;
+      gap: 28px;
+      flex-wrap: wrap;
+      margin-bottom: 24px
+    }
+
+    .stat-item {
+      text-align: center
+    }
+
+    .stat-val {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2.2rem;
+      letter-spacing: .02em;
+      color: var(--accent)
+    }
+
+    .stat-key {
+      font-size: .72rem;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: var(--muted);
+      font-weight: 600
+    }
+
+    .badges-row {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 16px 0 24px
+    }
+
+    .badge-chip {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: .78rem;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 99px;
+      background: rgba(255, 214, 0, .08);
+      color: var(--gold);
+      border: 1px solid rgba(255, 214, 0, .2);
+      animation: badgePop .4s cubic-bezier(.34, 1.56, .64, 1) both;
+    }
+
+    @keyframes badgePop {
+      from {
+        transform: scale(0)
+      }
+
+      to {
+        transform: scale(1)
+      }
+    }
+
+    /* ── USERNAME INPUT ────────────────────────────────────────────── */
+    .save-row {
+      display: flex;
+      gap: 10px;
+      max-width: 380px;
+      margin: 0 auto 16px;
+    }
+
+    .save-row input {
+      flex: 1;
+      font-family: 'Outfit', sans-serif;
+      font-size: .9rem;
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface2);
+      color: var(--text);
+      outline: none;
+      transition: .2s;
+    }
+
+    .save-row input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(0, 212, 255, .1)
+    }
+
+    .save-row input::placeholder {
+      color: var(--muted)
+    }
+
+    /* ── LEADERBOARD ───────────────────────────────────────────────── */
+    .lb-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 22px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .lb-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2.2rem;
+      letter-spacing: .03em;
+      background: linear-gradient(135deg, var(--gold), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .lb-table {
+      width: 100%;
+      border-collapse: collapse
+    }
+
+    .lb-table th {
+      font-size: .7rem;
+      text-transform: uppercase;
+      letter-spacing: .1em;
+      color: var(--muted);
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      font-weight: 700;
+    }
+
+    .lb-table td {
+      padding: 13px 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, .04);
+      font-size: .88rem
+    }
+
+    .lb-table tr:hover td {
+      background: rgba(255, 255, 255, .02)
+    }
+
+    .lb-table tr {
+      transition: .15s;
+      animation: rowIn .3s ease both
+    }
+
+    @keyframes rowIn {
+      from {
+        opacity: 0;
+        transform: translateX(-10px)
+      }
+
+      to {
+        opacity: 1;
+        transform: translateX(0)
+      }
+    }
+
+    .rank-cell {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      font-family: 'Space Mono', monospace;
+      font-size: .78rem;
+      font-weight: 700;
+      background: var(--surface2);
+      color: var(--muted);
+    }
+
+    .rank-1 {
+      background: rgba(255, 214, 0, .15);
+      color: var(--gold);
+      box-shadow: 0 0 10px rgba(255, 214, 0, .2)
+    }
+
+    .rank-2 {
+      background: rgba(192, 192, 192, .12);
+      color: #c0c0c0
+    }
+
+    .rank-3 {
+      background: rgba(205, 127, 50, .12);
+      color: #cd7f32
+    }
+
+    .lb-title-tag {
+      font-size: .72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 99px;
+      background: rgba(168, 85, 247, .1);
+      color: var(--purple);
+      border: 1px solid rgba(168, 85, 247, .2);
+    }
+
+    .acc-pill {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 99px;
+      font-size: .8rem;
+      font-weight: 700;
+      font-family: 'Space Mono', monospace;
+    }
+
+    .acc-hi {
+      background: rgba(0, 230, 118, .1);
+      color: var(--green)
+    }
+
+    .acc-mid {
+      background: rgba(255, 214, 0, .1);
+      color: var(--medium)
+    }
+
+    .acc-lo {
+      background: rgba(255, 61, 87, .1);
+      color: var(--red)
+    }
+
+    .xp-tag {
+      font-family: 'Space Mono', monospace;
+      font-size: .78rem;
+      color: var(--gold);
+      font-weight: 700
+    }
+
+    /* ── TOAST ─────────────────────────────────────────────────────── */
+    #toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 999;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 12px 20px;
+      border-radius: 10px;
+      font-size: .85rem;
+      font-weight: 600;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, .5);
+      opacity: 0;
+      transform: translateY(12px);
+      transition: .3s cubic-bezier(.4, 0, .2, 1);
+      pointer-events: none;
+    }
+
+    #toast.show {
+      opacity: 1;
+      transform: translateY(0)
+    }
+
+    /* ── SPINNER BTN ───────────────────────────────────────────────── */
+    .spinner {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(8, 12, 20, .3);
+      border-top-color: var(--bg);
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+      vertical-align: middle;
+      margin-right: 6px;
+    }
+
+    /* ── EMPTY STATE ───────────────────────────────────────────────── */
+    .empty-state {
+      text-align: center;
+      padding: 56px 24px;
+      color: var(--muted)
+    }
+
+    .empty-state .icon {
+      font-size: 3rem;
+      margin-bottom: 14px;
+      display: block
+    }
+
+    /* ── GLITCH TEXT ───────────────────────────────────────────────── */
+    .glitch {
+      position: relative;
+      display: inline-block
+    }
+
+    .glitch::before,
+    .glitch::after {
+      content: attr(data-text);
+      position: absolute;
+      top: 0;
+      left: 0;
+      background: inherit;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .glitch::before {
+      left: 2px;
+      text-shadow: -2px 0 var(--red);
+      animation: glitch1 3s infinite linear alternate-reverse
+    }
+
+    .glitch::after {
+      left: -2px;
+      text-shadow: 2px 0 var(--accent);
+      animation: glitch2 2s infinite linear alternate-reverse
+    }
+
+    @keyframes glitch1 {
+
+      0%,
+      100% {
+        clip-path: inset(0 0 95% 0)
+      }
+
+      50% {
+        clip-path: inset(20% 0 60% 0)
+      }
+    }
+
+    @keyframes glitch2 {
+
+      0%,
+      100% {
+        clip-path: inset(50% 0 0 0)
+      }
+
+      50% {
+        clip-path: inset(0 0 70% 0)
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- PARTICLES -->
+  <div id="particles"></div>
+
+  <!-- NAV -->
+  <nav>
+    <a class="logo" href="#"><span>FAKE</span>OR<span style="-webkit-text-fill-color:var(--accent)">FACT</span></a>
+    <div class="nav-right">
+      <div class="xp-pill" id="navXP" style="display:none">⚡ <span id="navXPVal">0</span> XP</div>
+      <button class="nav-tab active" onclick="showPage('play')">Play</button>
+      <button class="nav-tab" onclick="showPage('leaderboard')">Rankings</button>
+    </div>
+  </nav>
+
+  <!-- ══ PLAY PAGE ════════════════════════════════════════════════ -->
+  <div class="page active" id="page-play">
+
+    <!-- HERO -->
+    <div class="hero" id="heroSection">
+      <div class="hero-badge">🧠 Media Literacy Quiz</div>
+      <h1>
+        <span class="word-fake glitch" data-text="FAKE">FAKE</span>
+        <br>OR
+        <span class="word-fact">FACT?</span>
+      </h1>
+      <p>Two headlines. One real. One fabricated.<br>Level up your media literacy and earn titles.</p>
+    </div>
+
+    <!-- CONFIG -->
+    <div class="config-panel" id="configPanel">
+      <div class="config-row">
+        <div class="config-group">
+          <label>Topic</label>
+          <select id="topicSelect">
+            <option value="Health">🏥 Health</option>
+            <option value="Politics">🗳️ Politics</option>
+            <option value="Technology">💻 Technology</option>
+            <option value="Climate">🌿 Climate</option>
+            <option value="Sports">⚽ Sports</option>
+            <option value="Science">🔬 Science</option>
+            <option value="Finance">💰 Finance</option>
+            <option value="Entertainment">🎬 Entertainment</option>
+            <option value="Education">📚 Education</option>
+            <option value="Food">🍛 Food</option>
+          </select>
+        </div>
+        <div class="config-group">
+          <label>Language</label>
+          <select id="langSelect">
+            <option value="en">🇬🇧 English</option>
+            <option value="hi">🇮🇳 हिंदी</option>
+            <option value="ta">🏳️ தமிழ்</option>
+            <option value="te">🏳️ తెలుగు</option>
+            <option value="kn">🏳️ ಕನ್ನಡ</option>
+            <option value="ml">🏳️ മലയാളം</option>
+            <option value="mr">🏳️ मराठी</option>
+            <option value="bn">🏳️ বাংলা</option>
+            <option value="gu">🏳️ ગુજરાતી</option>
+            <option value="pa">🏳️ ਪੰਜਾਬੀ</option>
+          </select>
+        </div>
+        <div class="config-group">
+          <label>Rounds</label>
+          <select id="roundsSelect">
+            <option value="5">5 rounds</option>
+            <option value="10" selected>10 rounds</option>
+            <option value="15">15 rounds</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="margin-top:18px">
+        <div class="diff-group">
+          <label>Difficulty</label>
+          <div class="diff-btns">
+            <button class="diff-btn active-easy" id="diff-easy" onclick="setDiff('easy')">🟢 Easy</button>
+            <button class="diff-btn" id="diff-medium" onclick="setDiff('medium')">🟡 Medium</button>
+            <button class="diff-btn" id="diff-hard" onclick="setDiff('hard')">🔴 Hard</button>
+          </div>
+          <div class="diff-desc" id="diffDesc">Obvious fakes — clear exaggeration &amp; emotional language</div>
+        </div>
+      </div>
+
+      <div style="margin-top:18px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        <button class="btn btn-primary" onclick="startGame()" id="startBtn" style="flex:1;max-width:200px">
+          Start Game →
+        </button>
+        <span style="font-size:.78rem;color:var(--muted)">
+          💡 Hard mode gives 4× XP
+        </span>
+      </div>
+    </div>
+
+    <!-- GAME AREA -->
+    <div id="gameArea" style="display:none">
+      <div class="hud">
+        <div class="hud-item hud-streak">🔥 <span id="streakVal">0</span></div>
+        <div class="hud-item hud-score">✓ <span id="scoreVal">0</span></div>
+        <div class="hud-item hud-xp">⚡ <span id="xpVal">0</span> XP</div>
+        <div class="hud-round" id="roundLabel">Round 1 / 10</div>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progressFill" style="width:0%"></div>
+      </div>
+
+      <!-- LOADING -->
+      <div id="loadingState">
+        <div class="loading-ring"></div>
+        <div class="loading-text" id="loadingText">Generating headlines…</div>
+      </div>
+
+      <!-- CARD ZONE -->
+      <div id="cardZone" style="display:none">
+        <div class="context-strip">
+          <div class="context-chip" id="contextChip">📍 Loading…</div>
+          <div class="diff-badge diff-easy" id="diffBadge">Easy</div>
+        </div>
+        <div class="choose-label">👆 Pick the FAKE headline</div>
+        <div class="cards-grid">
+          <div class="headline-card" id="cardA" onclick="selectCard('A')">
+            <img class="card-img" id="imgA" src="" alt="" onerror="this.style.display='none'" />
+            <div class="card-body">
+              <div class="card-letter">A</div>
+              <div class="card-headline" id="headlineA">—</div>
+            </div>
+            <div class="card-result-icon" id="badgeA">✓</div>
+          </div>
+          <div class="headline-card" id="cardB" onclick="selectCard('B')">
+            <img class="card-img" id="imgB" src="" alt="" onerror="this.style.display='none'" />
+            <div class="card-body">
+              <div class="card-letter">B</div>
+              <div class="card-headline" id="headlineB">—</div>
+            </div>
+            <div class="card-result-icon" id="badgeB">✓</div>
+          </div>
+        </div>
+
+        <!-- FEEDBACK -->
+        <div class="feedback" id="feedbackPanel">
+          <div class="feedback-header">
+            <span class="feedback-icon" id="fbIcon">✅</span>
+            <span id="fbTitle">Correct!</span>
+            <div class="xp-award" id="xpAward">+10 XP</div>
+          </div>
+          <div class="tactic-pill" id="tacticPill">⚠️ Tactic</div>
+          <div class="feedback-row"><strong>Why it's fake:</strong> <span id="fakeWhy"></span></div>
+          <div class="feedback-row"><strong>Real context:</strong> <span id="realCtx"></span></div>
+          <div class="feedback-row" id="explanationRow" style="font-style:italic;opacity:.8"></div>
+          <div class="diff-tip" id="diffTip">
+            <span>💡</span><span id="diffTipText"></span>
+          </div>
+          <div class="feedback-actions">
+            <button class="btn btn-primary" onclick="nextRound()" id="nextBtn">Next Round →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SUMMARY -->
+    <div id="summaryArea" style="display:none">
+      <div class="summary-card">
+        <span class="sum-emoji" id="sumEmoji">🎯</span>
+        <div class="sum-score" id="sumScore">—</div>
+        <div class="sum-accuracy" id="sumAcc">—</div>
+
+        <div class="title-reveal">
+          <div class="title-label">Your Title</div>
+          <div class="title-name" id="sumTitle">—</div>
+          <div class="xp-bar-wrap">
+            <div class="xp-bar-fill" id="xpBarFill" style="width:0%"></div>
+          </div>
+          <div class="xp-bar-label">
+            <span id="xpBarCurrent">0 XP</span>
+            <span id="xpBarNext">— XP to next</span>
+          </div>
+        </div>
+
+        <div class="sum-stats">
+          <div class="stat-item">
+            <div class="stat-val" id="sumCorrect">—</div>
+            <div class="stat-key">Correct</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-val" id="sumStreak">—</div>
+            <div class="stat-key">Best Streak</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-val" id="sumXP">—</div>
+            <div class="stat-key">XP Earned</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-val" id="sumDiff" style="font-size:1.5rem">—</div>
+            <div class="stat-key">Difficulty</div>
+          </div>
+        </div>
+
+        <div class="badges-row" id="badgesRow"></div>
+
+        <div class="save-row">
+          <input type="text" id="usernameInput" placeholder="Enter name to save…" maxlength="24" />
+          <button class="btn btn-primary" onclick="saveScore()" id="saveBtn">Save</button>
+        </div>
+        <button class="btn btn-ghost" onclick="resetGame()" style="margin-top:10px;width:100%;max-width:380px">
+          ↩ Play Again
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ LEADERBOARD PAGE ════════════════════════════════════════ -->
+  <div class="page" id="page-leaderboard">
+    <div class="lb-header">
+      <div class="lb-title">🏆 Rankings</div>
+      <button class="btn btn-ghost" onclick="loadLeaderboard()" style="font-size:.8rem;padding:7px 16px">↻
+        Refresh</button>
+    </div>
+    <div id="lbContent">
+      <div class="empty-state"><span class="icon">📊</span>Loading…</div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script>
+    // ── CONFIG ──────────────────────────────────────────────────────────────────
+    const API = "http://localhost:5000/api";
+
+    // ── STATE ────────────────────────────────────────────────────────────────────
+    let S = {
+      topic: "Health", language: "en", difficulty: "easy",
+      totalRounds: 10, round: 0, correct: 0,
+      streak: 0, bestStreak: 0, xpEarned: 0,
+      currentH: null, realCard: null, answered: false, badges: []
+    };
+
+    const DIFF_DESC = {
+      easy: "Obvious fakes — clear exaggeration & emotional language",
+      medium: "Subtle fakes — plausible but misleading statistics or authority",
+      hard: "Expert fakes — nearly indistinguishable, only a detail is wrong"
+    };
+    const XP_TABLE = {
+      easy: { correct: 5, streak3: 3, streak5: 5 },
+      medium: { correct: 10, streak3: 5, streak5: 10 },
+      hard: { correct: 20, streak3: 10, streak5: 20 }
+    };
+
+    // ── PARTICLES ────────────────────────────────────────────────────────────────
+    function spawnParticles() {
+      const container = document.getElementById('particles');
+      const colors = ['#00d4ff', '#a855f7', '#ff6b35', '#00e676', '#ffd600'];
+      for (let i = 0; i < 30; i++) {
+        const p = document.createElement('div');
+        p.className = 'particle';
+        const size = Math.random() * 4 + 2;
+        p.style.cssText = `
+      width:${size}px;height:${size}px;
+      left:${Math.random() * 100}%;
+      background:${colors[Math.floor(Math.random() * colors.length)]};
+      --dx:${(Math.random() - 0.5) * 100}px;
+      animation-duration:${Math.random() * 15 + 10}s;
+      animation-delay:${Math.random() * 15}s;
+      opacity:.3;
+    `;
+        container.appendChild(p);
+      }
+    }
+    spawnParticles();
+
+    // ── NAV ──────────────────────────────────────────────────────────────────────
+    function showPage(id) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+      document.getElementById('page-' + id).classList.add('active');
+      document.querySelectorAll('.nav-tab').forEach(t => {
+        if (t.textContent.toLowerCase().includes(id.slice(0, 4))) t.classList.add('active');
+      });
+      if (id === 'leaderboard') loadLeaderboard();
+    }
+
+    // ── DIFFICULTY ───────────────────────────────────────────────────────────────
+    function setDiff(d) {
+      S.difficulty = d;
+      ['easy', 'medium', 'hard'].forEach(x => {
+        const btn = document.getElementById('diff-' + x);
+        btn.className = 'diff-btn' + (d === x ? ' active-' + x : '');
+      });
+      document.getElementById('diffDesc').textContent = DIFF_DESC[d];
+    }
+
+    // ── GAME FLOW ────────────────────────────────────────────────────────────────
+    function startGame() {
+      S.topic = document.getElementById('topicSelect').value;
+      S.language = document.getElementById('langSelect').value;
+      S.difficulty = S.difficulty || 'easy';
+      S.totalRounds = parseInt(document.getElementById('roundsSelect').value);
+      S.round = 0; S.correct = 0; S.streak = 0; S.bestStreak = 0; S.xpEarned = 0; S.badges = [];
+
+      document.getElementById('heroSection').style.display = 'none';
+      document.getElementById('configPanel').style.display = 'none';
+      document.getElementById('gameArea').style.display = 'block';
+      document.getElementById('summaryArea').style.display = 'none';
+
+      const badge = document.getElementById('diffBadge');
+      badge.className = 'diff-badge diff-' + S.difficulty;
+      badge.textContent = { easy: '🟢 Easy', medium: '🟡 Medium', hard: '🔴 Hard' }[S.difficulty];
+
+      updateHUD();
+      loadRound();
+    }
+
+    function resetGame() {
+      document.getElementById('gameArea').style.display = 'none';
+      document.getElementById('summaryArea').style.display = 'none';
+      document.getElementById('heroSection').style.display = 'block';
+      document.getElementById('configPanel').style.display = 'block';
+    }
+
+    const LOADING_MSGS = [
+      "Scanning headlines…", "Calibrating fake detector…",
+      "Analysing propaganda patterns…", "Cross-referencing facts…"
+    ];
+
+    async function loadRound() {
+      S.answered = false;
+      document.getElementById('cardZone').style.display = 'none';
+      document.getElementById('loadingState').style.display = 'block';
+      document.getElementById('loadingText').textContent =
+        LOADING_MSGS[Math.floor(Math.random() * LOADING_MSGS.length)];
+
+      ['cardA', 'cardB'].forEach(id => {
+        const el = document.getElementById(id);
+        el.className = 'headline-card';
+        el.style.pointerEvents = 'auto';
+      });
+      document.getElementById('feedbackPanel').className = 'feedback';
+
+      try {
+        const res = await fetch(`${API}/headlines/generate`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ topic: S.topic, language: S.language, difficulty: S.difficulty })
+        });
+        if (!res.ok) throw new Error('API error');
+        const data = await res.json();
+        S.currentH = data;
+
+        const flip = Math.random() < .5;
+        S.realCard = flip ? 'A' : 'B';
+        document.getElementById('headlineA').textContent = flip ? data.real : data.fake;
+        document.getElementById('headlineB').textContent = flip ? data.fake : data.real;
+        document.getElementById('imgA').src = flip ? (data.realImage || '') : (data.fakeImage || '');
+        document.getElementById('imgB').src = flip ? (data.fakeImage || '') : (data.realImage || '');
+        document.getElementById('contextChip').textContent = '📍 ' + (data.context || S.topic);
+
+        document.getElementById('loadingState').style.display = 'none';
+        document.getElementById('cardZone').style.display = 'block';
+
+        // Re-trigger card animations
+        ['cardA', 'cardB'].forEach(id => {
+          const el = document.getElementById(id);
+          el.style.animation = 'none';
+          requestAnimationFrame(() => { el.style.animation = ''; });
+        });
+      } catch (e) {
+        document.getElementById('loadingState').style.display = 'none';
+        document.getElementById('cardZone').innerHTML = `
+      <div class="empty-state">
+        <span class="icon">⚠️</span>
+        <p>Could not connect to backend.</p>
+        <button class="btn btn-primary" style="margin-top:16px" onclick="loadRound()">Retry</button>
+      </div>`;
+        document.getElementById('cardZone').style.display = 'block';
+      }
+    }
+
+    function selectCard(card) {
+      if (S.answered) return;
+      S.answered = true;
+      const isCorrect = card !== S.realCard; // correct = picked FAKE
+
+      const xpTable = XP_TABLE[S.difficulty];
+      let xp = 0;
+      if (isCorrect) {
+        S.correct++; S.streak++;
+        if (S.streak > S.bestStreak) S.bestStreak = S.streak;
+        xp = xpTable.correct;
+        if (S.streak >= 5) xp += xpTable.streak5;
+        else if (S.streak >= 3) xp += xpTable.streak3;
+      } else {
+        S.streak = 0;
+      }
+      S.xpEarned += xp;
+
+      // Update nav XP
+      document.getElementById('navXP').style.display = 'flex';
+      document.getElementById('navXPVal').textContent = S.xpEarned;
+
+      updateHUD();
+      revealCards(card, isCorrect);
+      showFeedback(isCorrect, xp);
+    }
+
+    function revealCards(chosen, isCorrect) {
+      const fakeCard = S.realCard === 'A' ? 'B' : 'A';
+      document.getElementById('card' + chosen).classList.add(isCorrect ? 'correct' : 'wrong');
+      document.getElementById('badge' + chosen).textContent = isCorrect ? '✓' : '✗';
+      if (!isCorrect) {
+        document.getElementById('card' + fakeCard).classList.add('reveal-correct');
+        document.getElementById('badge' + fakeCard).textContent = '✓';
+      }
+      ['cardA', 'cardB'].forEach(id => document.getElementById(id).style.pointerEvents = 'none');
+    }
+
+    function showFeedback(isCorrect, xp) {
+      const h = S.currentH;
+      const panel = document.getElementById('feedbackPanel');
+      panel.className = 'feedback show ' + (isCorrect ? 'correct' : 'wrong');
+
+      document.getElementById('fbIcon').textContent = isCorrect ? '✅' : '❌';
+      document.getElementById('fbTitle').textContent = isCorrect
+        ? (S.streak >= 3 ? `Correct! 🔥 ${S.streak} streak!` : 'Correct!')
+        : 'That was the real headline!';
+      document.getElementById('xpAward').textContent = isCorrect ? `+${xp} XP` : 'No XP';
+      document.getElementById('xpAward').style.background = isCorrect
+        ? 'rgba(255,214,0,.12)' : 'rgba(255,61,87,.1)';
+      document.getElementById('xpAward').style.color = isCorrect ? 'var(--gold)' : 'var(--red)';
+
+      document.getElementById('tacticPill').textContent = '⚠️ ' + (h.tactics || 'N/A');
+      document.getElementById('fakeWhy').textContent = h.fakeWhy || '';
+      document.getElementById('realCtx').textContent = h.realContext || '';
+      document.getElementById('explanationRow').textContent = h.explanation || '';
+      document.getElementById('diffTipText').textContent = h.difficultyTip || '';
+
+      const isLast = S.round >= S.totalRounds - 1;
+      document.getElementById('nextBtn').textContent = isLast ? 'See Results →' : 'Next Round →';
+    }
+
+    function nextRound() {
+      S.round++;
+      updateHUD();
+      if (S.round >= S.totalRounds) endGame();
+      else loadRound();
+    }
+
+    function updateHUD() {
+      const r = Math.min(S.round + 1, S.totalRounds);
+      document.getElementById('roundLabel').textContent = `Round ${r} / ${S.totalRounds}`;
+      document.getElementById('progressFill').style.width = (S.round / S.totalRounds * 100) + '%';
+      document.getElementById('scoreVal').textContent = S.correct;
+      document.getElementById('streakVal').textContent = S.streak;
+      document.getElementById('xpVal').textContent = S.xpEarned;
+    }
+
+    // ── END GAME ─────────────────────────────────────────────────────────────────
+    function endGame() {
+      document.getElementById('cardZone').style.display = 'none';
+      document.getElementById('loadingState').style.display = 'none';
+
+      const acc = Math.round(S.correct / S.totalRounds * 100);
+      const emoji = acc >= 90 ? '🎯' : acc >= 70 ? '🧠' : acc >= 50 ? '📰' : '📚';
+
+      document.getElementById('sumEmoji').textContent = emoji;
+      document.getElementById('sumScore').textContent = `${S.correct}/${S.totalRounds}`;
+      document.getElementById('sumAcc').textContent = `${acc}% accuracy on ${S.difficulty} mode`;
+      document.getElementById('sumCorrect').textContent = S.correct;
+      document.getElementById('sumStreak').textContent = S.bestStreak;
+      document.getElementById('sumXP').textContent = '+' + S.xpEarned;
+      document.getElementById('sumDiff').textContent = { easy: '🟢', medium: '🟡', hard: '🔴' }[S.difficulty];
+
+      // Client-side title estimate
+      const TITLES = [
+        { minXP: 0, title: "News Newbie", emoji: "🐣", color: "#94a3b8" },
+        { minXP: 50, title: "Fact Finder", emoji: "🔍", color: "#60a5fa" },
+        { minXP: 150, title: "Myth Buster", emoji: "💥", color: "#34d399" },
+        { minXP: 300, title: "Truth Tracker", emoji: "🎯", color: "#a78bfa" },
+        { minXP: 500, title: "Bias Detector", emoji: "🧲", color: "#f59e0b" },
+        { minXP: 800, title: "Media Critic", emoji: "📰", color: "#f97316" },
+        { minXP: 1200, title: "Spin Slayer", emoji: "⚡", color: "#ec4899" },
+        { minXP: 1800, title: "Propaganda Proof", emoji: "🛡️", color: "#06b6d4" },
+        { minXP: 2500, title: "Fake News Nemesis", emoji: "🦸", color: "#8b5cf6" },
+        { minXP: 3500, title: "Oracle of Truth", emoji: "🔮", color: "#d4380d" }
+      ];
+      let titleObj = TITLES[0];
+      for (const t of TITLES) { if (S.xpEarned >= t.minXP) titleObj = t; }
+      const nextTitle = TITLES.find(t => S.xpEarned < t.minXP);
+
+      document.getElementById('sumTitle').textContent = `${titleObj.emoji} ${titleObj.title}`;
+      document.getElementById('sumTitle').style.color = titleObj.color;
+
+      // XP bar
+      const barPct = nextTitle
+        ? ((S.xpEarned - titleObj.minXP) / (nextTitle.minXP - titleObj.minXP) * 100)
+        : 100;
+      setTimeout(() => { document.getElementById('xpBarFill').style.width = barPct + '%'; }, 100);
+      document.getElementById('xpBarCurrent').textContent = S.xpEarned + ' XP';
+      document.getElementById('xpBarNext').textContent = nextTitle
+        ? `${nextTitle.minXP - S.xpEarned} to ${nextTitle.emoji} ${nextTitle.title}` : 'Max rank!';
+
+      // Client-side badges
+      S.badges = [];
+      if (acc === 100) S.badges.push({ emoji: '🎯', label: 'Perfect Round' });
+      if (acc >= 90 && acc < 100) S.badges.push({ emoji: '🔫', label: 'Sharpshooter' });
+      if (S.bestStreak >= 5) S.badges.push({ emoji: '🔥', label: 'On Fire' });
+      if (S.bestStreak >= 10) S.badges.push({ emoji: '⚡', label: 'Unstoppable' });
+      if (S.difficulty === 'hard' && acc >= 80) S.badges.push({ emoji: '💀', label: 'Hard Mode Hero' });
+
+      const row = document.getElementById('badgesRow');
+      row.innerHTML = S.badges.map((b, i) =>
+        `<div class="badge-chip" style="animation-delay:${i * .1}s">${b.emoji} ${b.label}</div>`
+      ).join('');
+
+      document.getElementById('gameArea').style.display = 'none';
+      document.getElementById('summaryArea').style.display = 'block';
+    }
+
+    // ── SAVE SCORE ───────────────────────────────────────────────────────────────
+    async function saveScore() {
+      const username = document.getElementById('usernameInput').value.trim();
+      if (!username) { toast('Enter a username first!'); return; }
+      const btn = document.getElementById('saveBtn');
+      btn.innerHTML = '<span class="spinner"></span>Saving…'; btn.disabled = true;
+      try {
+        const res = await fetch(`${API}/scores`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            username, correct: S.correct, total: S.totalRounds,
+            topic: S.topic, difficulty: S.difficulty, streak: S.bestStreak
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.message || 'Failed');
+        // Show server badges
+        if (data.badges?.length) {
+          const row = document.getElementById('badgesRow');
+          data.badges.filter(b => !S.badges.find(x => x.label === b.label)).forEach((b, i) => {
+            row.innerHTML += `<div class="badge-chip" style="animation-delay:${i * .1}s">${b.emoji} ${b.label}</div>`;
+          });
+        }
+        // Update title from server
+        if (data.titleObj) {
+          document.getElementById('sumTitle').textContent = `${data.titleObj.emoji} ${data.titleObj.title}`;
+          document.getElementById('sumTitle').style.color = data.titleObj.color || 'var(--accent)';
+        }
+        toast('🎉 Score saved!');
+        btn.innerHTML = '✓ Saved';
+      } catch (e) {
+        toast('Error: ' + e.message);
+        btn.innerHTML = 'Save'; btn.disabled = false;
+      }
+    }
+
+    // ── LEADERBOARD ───────────────────────────────────────────────────────────────
+    async function loadLeaderboard() {
+      const el = document.getElementById('lbContent');
+      el.innerHTML = '<div class="empty-state"><span class="icon" style="animation:spin 2s linear infinite;display:inline-block">⚙️</span><p>Loading…</p></div>';
+      try {
+        const res = await fetch(`${API}/scores/leaderboard`);
+        const data = await res.json();
+        if (!data.length) {
+          el.innerHTML = '<div class="empty-state"><span class="icon">📭</span><p>No scores yet. Play a game!</p></div>';
+          return;
+        }
+        const rankCls = i => i === 0 ? 'rank-1' : i === 1 ? 'rank-2' : i === 2 ? 'rank-3' : '';
+        const rankLabel = i => i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : i + 1;
+        const accCls = a => a >= 80 ? 'acc-hi' : a >= 60 ? 'acc-mid' : 'acc-lo';
+        el.innerHTML = `<div style="overflow-x:auto">
+    <table class="lb-table">
+      <thead><tr>
+        <th>#</th><th>Player</th><th>Title</th>
+        <th>XP</th><th>Avg Acc</th><th>Streak</th><th>Games</th><th>Topics</th>
+      </tr></thead>
+      <tbody>
+      ${data.map((row, i) => `
+        <tr style="animation-delay:${i * .05}s">
+          <td><div class="rank-cell ${rankCls(i)}">${rankLabel(i)}</div></td>
+          <td><strong>${esc(row.username)}</strong></td>
+          <td><span class="lb-title-tag">${esc(row.title || 'News Newbie')}</span></td>
+          <td><span class="xp-tag">${row.totalXP || 0}</span></td>
+          <td><span class="acc-pill ${accCls(row.avgAccuracy)}">${row.avgAccuracy}%</span></td>
+          <td>${row.bestStreak || 0} 🔥</td>
+          <td>${row.gamesPlayed}</td>
+          <td>${row.uniqueTopics || '—'}</td>
+        </tr>`).join('')}
+      </tbody>
+    </table></div>
+    <p style="text-align:center;color:var(--muted);font-size:.75rem;margin-top:16px">
+      Top 20 · ranked by XP · min 5 questions
+    </p>`;
+      } catch (e) {
+        el.innerHTML = '<div class="empty-state"><span class="icon">⚠️</span><p>Could not load rankings. Is the backend running?</p></div>';
+      }
+    }
+
+    // ── HELPERS ──────────────────────────────────────────────────────────────────
+    function esc(s) { const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+    function toast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg; t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 3000);
+    }
+  </script>
+</body>
+
+</html>
